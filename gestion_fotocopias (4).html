@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de Fotocopias</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: #f5f7fa;
+  color: #2d3748;
+  line-height: 1.6;
+}
+
+.header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 2rem;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.header-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-icon svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: white;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.header h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.header p {
+  opacity: 0.9;
+  font-size: 0.95rem;
+}
+
+.header-stats {
+  margin-left: auto;
+  display: flex;
+  gap: 2rem;
+}
+
+.header-stat {
+  text-align: center;
+}
+
+.header-stat small {
+  display: block;
+  opacity: 0.8;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.header-stat strong {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.main {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  background: white;
+  border: 2px solid #e2e8f0;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #4a5568;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover {
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.tab-btn.active {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.card-header {
+  background: #f7fafc;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 2px solid #e2e8f0;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #2d3748;
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #4a5568;
+  font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select {
+  padding: 0.75rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-primary {
+  background: #667eea;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #5568d3;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-outline {
+  background: white;
+  color: #667eea;
+  border: 2px solid #667eea;
+}
+
+.btn-outline:hover {
+  background: #667eea;
+  color: white;
+}
+
+.btn-success {
+  background: #48bb78;
+  color: white;
+}
+
+.btn-success:hover {
+  background: #38a169;
+}
+
+.btn-danger {
+  background: #f56565;
+  color: white;
+}
+
+.btn-danger:hover {
+  background: #e53e3e;
+}
+
+.btn-small {
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+}
+
+.btn-warning {
+  background: #ed8936;
+  color: white;
+}
+
+.btn-warning:hover {
+  background: #dd6b20;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background: #f7fafc;
+}
+
+th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 700;
+  color: #4a5568;
+  border-bottom: 2px solid #e2e8f0;
+  font-size: 0.9rem;
+}
+
+td {
+  padding: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+tr:hover {
+  background: #f7fafc;
+}
+
+.amount {
+  font-weight: 700;
+  color: #48bb78;
+}
+
+.summary-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  border: 2px solid #e2e8f0;
+  transition: all 0.2s;
+}
+
+.summary-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.summary-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+.summary-total {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #48bb78;
+}
+
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.summary-stat {
+  background: #f7fafc;
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+.summary-stat-label {
+  font-size: 0.85rem;
+  color: #718096;
+  margin-bottom: 0.25rem;
+}
+
+.summary-stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+.summary-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal h3 {
+  margin-bottom: 1rem;
+  color: #2d3748;
+}
+
+.modal p {
+  margin-bottom: 1.5rem;
+  color: #4a5568;
+}
+
+.modal input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.footer {
+  text-align: center;
+  padding: 2rem;
+  color: #718096;
+  font-size: 0.9rem;
+  margin-top: 3rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #718096;
+}
+
+.empty-state svg {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  opacity: 0.3;
+}
+
+@media (max-width: 768px) {
+  .header-stats {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .summary-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M6 9V2h12v7"/>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="14" width="12" height="8"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Gestión de Fotocopias</h1>
+      <p>Carga y control de solicitudes mensuales por departamento</p>
+    </div>
+    <div class="header-stats" id="headerStats" style="display:none;">
+      <div class="header-stat">
+        <small>Solicitudes</small>
+        <strong id="statCount">0</strong>
+      </div>
+      <div class="header-stat">
+        <small>Importe Total</small>
+        <strong class="amount" id="statTotal">$0,00</strong>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div style="background:#2d3748; color:white; padding:0.6rem 1rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap; font-size:0.88rem;">
+  <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+    <span style="opacity:0.7; margin-right:0.25rem;">💾 Respaldo:</span>
+    <button onclick="exportarCSV(false)" style="background:#48bb78; color:white; border:none; padding:0.35rem 0.85rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;">📊 Exportar todo a Excel</button>
+    <button onclick="exportarCSV(true)" style="background:#38a169; color:white; border:none; padding:0.35rem 0.85rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;">📅 Exportar mes actual</button>
+    <button onclick="exportarJSON()" style="background:#667eea; color:white; border:none; padding:0.35rem 0.85rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;">⬇ Respaldo JSON</button>
+    <button onclick="importarJSON()" style="background:#4a5568; color:white; border:none; padding:0.35rem 0.85rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;">⬆ Restaurar JSON</button>
+  </div>
+  <span id="ultimoGuardado" style="margin-left:auto; opacity:0.65; font-size:0.82rem;"></span>
+</div>
+
+<!-- Banner de aviso de respaldo -->
+<div id="bannerRespaldo" style="display:none; background:#fefcbf; border-bottom:2px solid #f6e05e; padding:0.65rem 1.25rem; align-items:center; gap:1rem; flex-wrap:wrap;">
+  <span id="bannerRespaldoTexto" style="color:#744210; font-size:0.9rem; font-weight:600; flex:1;"></span>
+  <div style="display:flex; gap:0.5rem;">
+    <button onclick="exportarCSV(false)" style="background:#d69e2e; color:white; border:none; padding:0.3rem 0.8rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.85rem;">📊 Exportar ahora</button>
+    <button onclick="ocultarBannerRespaldo()" style="background:transparent; color:#744210; border:1px solid #d69e2e; padding:0.3rem 0.8rem; border-radius:6px; cursor:pointer; font-size:0.85rem;">Más tarde</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="formulario" onclick="switchTab('formulario')">Nueva Solicitud</button>
+    <button class="tab-btn" data-tab="listado" onclick="switchTab('listado')">Listado</button>
+    <button class="tab-btn" data-tab="mes" onclick="switchTab('mes')">Por Mes</button>
+    <button class="tab-btn" data-tab="resumen" onclick="switchTab('resumen')">Por Departamento</button>
+    <button class="tab-btn" data-tab="nivel" onclick="switchTab('nivel')">Por Nivel</button>
+  </div>
+
+  <!-- Formulario -->
+  <div class="tab-panel active" id="panel-formulario">
+    <div class="card">
+      <div class="card-header">Registrar Nueva Solicitud</div>
+      <div class="card-body">
+        <form id="solicitudForm" onsubmit="handleSubmit(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fecha">Fecha</label>
+              <input type="date" id="fecha" required>
+            </div>
+            <div class="form-group">
+              <label for="departamento">Departamento</label>
+              <select id="departamento" onchange="toggleDeptoOtro()" required>
+                <option value="">Seleccionar...</option>
+                <option value="CMB">CMB</option>
+                <option value="Ciencias Naturales">Ciencias Naturales</option>
+                <option value="Matemática">Matemática</option>
+                <option value="Lengua">Lengua</option>
+                <option value="Inglés">Inglés</option>
+                <option value="Historia">Historia</option>
+                <option value="Geografía">Geografía</option>
+                <option value="Educación Física">Educación Física</option>
+                <option value="Arte">Arte</option>
+                <option value="Música">Música</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="form-group" id="deptoOtroGroup" style="display:none;">
+              <label for="deptoOtro">Especificar departamento</label>
+              <input type="text" id="deptoOtro" placeholder="Ingrese el nombre del departamento">
+            </div>
+            <div class="form-group">
+              <label for="nivel">Nivel</label>
+              <select id="nivel" onchange="toggleNivelOtro()" required>
+                <option value="">Seleccionar...</option>
+                <option value="Nivel Inicial">Nivel Inicial</option>
+                <option value="Nivel Primario">Nivel Primario</option>
+                <option value="Nivel Secundario">Nivel Secundario</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="form-group" id="nivelOtroGroup" style="display:none;">
+              <label for="nivelOtro">Especificar nivel</label>
+              <input type="text" id="nivelOtro" placeholder="Ingrese el nombre del nivel">
+            </div>
+            <div class="form-group">
+              <label for="solicitante">Solicitante</label>
+              <input type="text" id="solicitante" required placeholder="Nombre del solicitante">
+            </div>
+            <div class="form-group">
+              <label for="servicio">Servicio Brindado</label>
+              <input type="text" id="servicio" required placeholder="Descripción del servicio">
+            </div>
+            <div class="form-group">
+              <label for="cantidad">Cantidad de Fotocopias</label>
+              <input type="number" id="cantidad" min="1" required placeholder="0">
+            </div>
+            <div class="form-group">
+              <label for="importe">Importe ($)</label>
+              <input type="number" id="importe" min="0.01" step="0.01" required placeholder="0.00">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Registrar Solicitud</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listado -->
+  <div class="tab-panel" id="panel-listado">
+    <div class="card">
+      <div class="card-header">Listado de Solicitudes</div>
+      <div class="card-body" id="listadoContent"></div>
+    </div>
+  </div>
+
+  <!-- Por Mes -->
+  <div class="tab-panel" id="panel-mes">
+    <div class="card">
+      <div class="card-header">Resumen por Mes</div>
+      <div class="card-body" id="mesContent"></div>
+    </div>
+  </div>
+
+  <!-- Resumen por Departamento -->
+  <div class="tab-panel" id="panel-resumen">
+    <div class="card">
+      <div class="card-header">Resumen por Departamento</div>
+      <div class="card-body" id="resumenContent"></div>
+    </div>
+  </div>
+
+  <!-- Resumen por Nivel -->
+  <div class="tab-panel" id="panel-nivel">
+    <div class="card">
+      <div class="card-header">Resumen por Nivel</div>
+      <div class="card-body" id="nivelContent"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  Gestión de Fotocopias — Sistema de control mensual
+</footer>
+
+<!-- Modal WhatsApp -->
+<div class="modal-overlay" id="waModal" style="display:none;">
+  <div class="modal">
+    <h3>Enviar por WhatsApp</h3>
+    <p id="waModalInfo"></p>
+    <div class="modal-buttons">
+      <button class="btn btn-primary" onclick="sendWADetail()">📋 Detalle completo</button>
+      <button class="btn btn-success" onclick="sendWATotal()">🔢 Solo total</button>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:#4a5568;">Número de WhatsApp (opcional)</label>
+      <input type="tel" id="waPhone" placeholder="Ej: 5491155551234">
+      <button class="btn btn-primary" onclick="sendWADirect()" style="width:100%; margin-top:0.5rem;">Enviar Directo</button>
+    </div>
+    <button class="btn btn-outline" onclick="closeWAModal()" style="width:100%; margin-top:1rem;">Cerrar</button>
+  </div>
+</div>
+
+<!-- Modal Editar -->
+<div class="modal-overlay" id="editModal" style="display:none;">
+  <div class="modal" style="max-width:700px;">
+    <h3>Editar Solicitud</h3>
+    <form id="editForm" onsubmit="guardarEdicion(event)">
+      <input type="hidden" id="editId">
+      <div class="form-grid" style="margin-top:1rem;">
+        <div class="form-group">
+          <label for="editFecha">Fecha</label>
+          <input type="date" id="editFecha" required>
+        </div>
+        <div class="form-group">
+          <label for="editDepartamento">Departamento</label>
+          <select id="editDepartamento" onchange="toggleEditDeptoOtro()" required>
+            <option value="">Seleccionar...</option>
+            <option value="CMB">CMB</option>
+            <option value="Ciencias Naturales">Ciencias Naturales</option>
+            <option value="Matemática">Matemática</option>
+            <option value="Lengua">Lengua</option>
+            <option value="Inglés">Inglés</option>
+            <option value="Historia">Historia</option>
+            <option value="Geografía">Geografía</option>
+            <option value="Educación Física">Educación Física</option>
+            <option value="Arte">Arte</option>
+            <option value="Música">Música</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group" id="editDeptoOtroGroup" style="display:none;">
+          <label for="editDeptoOtro">Especificar departamento</label>
+          <input type="text" id="editDeptoOtro" placeholder="Ingrese el nombre del departamento">
+        </div>
+        <div class="form-group">
+          <label for="editNivel">Nivel</label>
+          <select id="editNivel" onchange="toggleEditNivelOtro()" required>
+            <option value="">Seleccionar...</option>
+            <option value="Nivel Inicial">Nivel Inicial</option>
+            <option value="Nivel Primario">Nivel Primario</option>
+            <option value="Nivel Secundario">Nivel Secundario</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group" id="editNivelOtroGroup" style="display:none;">
+          <label for="editNivelOtro">Especificar nivel</label>
+          <input type="text" id="editNivelOtro" placeholder="Ingrese el nombre del nivel">
+        </div>
+        <div class="form-group">
+          <label for="editSolicitante">Solicitante</label>
+          <input type="text" id="editSolicitante" required placeholder="Nombre del solicitante">
+        </div>
+        <div class="form-group">
+          <label for="editServicio">Servicio Brindado</label>
+          <input type="text" id="editServicio" required placeholder="Descripción del servicio">
+        </div>
+        <div class="form-group">
+          <label for="editCantidad">Cantidad de Fotocopias</label>
+          <input type="number" id="editCantidad" min="1" required placeholder="0">
+        </div>
+        <div class="form-group">
+          <label for="editImporte">Importe ($)</label>
+          <input type="number" id="editImporte" min="0.01" step="0.01" required placeholder="0.00">
+        </div>
+      </div>
+      <div style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+        <button type="submit" class="btn btn-primary" style="flex:1;">💾 Guardar Cambios</button>
+        <button type="button" class="btn btn-outline" onclick="closeEditModal()" style="flex:1;">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let solicitudes = [];
+let currentWAData = null;
+
+// ─── ALMACENAMIENTO LOCAL (localStorage) ───────────────────────────────────
+// localStorage persiste aunque apagues la PC. Solo se borra si limpias
+// caché del navegador manualmente. Usá "Exportar CSV" como respaldo mensual.
+
+function loadSolicitudes() {
+  try {
+    const saved = localStorage.getItem('gestion_fotocopias_solicitudes');
+    if (saved) return JSON.parse(saved);
+  } catch (e) { console.error('Error al cargar datos:', e); }
+  return [];
+}
+
+function saveSolicitudes() {
+  try {
+    localStorage.setItem('gestion_fotocopias_solicitudes', JSON.stringify(solicitudes));
+    localStorage.setItem('gestion_fotocopias_ultimo_guardado', new Date().toISOString());
+    actualizarIndicadorGuardado();
+    verificarAvisoRespaldo();
+  } catch (e) {
+    alert('⚠️ Error al guardar. El almacenamiento puede estar lleno.');
+  }
+}
+
+function actualizarIndicadorGuardado() {
+  const el = document.getElementById('ultimoGuardado');
+  if (el) {
+    const ahora = new Date();
+    el.textContent = '✅ Guardado: ' + ahora.toLocaleTimeString('es-AR');
+  }
+}
+
+// ─── AVISO AUTOMÁTICO DE RESPALDO ──────────────────────────────────────────
+// Avisa cuando pasaron 7 días sin exportar, o al cambiar de mes
+function verificarAvisoRespaldo() {
+  const hoy = new Date();
+  const claveRespaldo = 'gestion_fotocopias_ultimo_respaldo';
+  const ultimoRespaldoStr = localStorage.getItem(claveRespaldo);
+
+  let avisar = false;
+  let motivo = '';
+
+  if (!ultimoRespaldoStr) {
+    // Nunca hizo respaldo y tiene datos
+    if (solicitudes.length >= 5) {
+      avisar = true;
+      motivo = 'Nunca realizaste un respaldo. ¡Es importante guardar una copia!';
+    }
+  } else {
+    const ultimoRespaldo = new Date(ultimoRespaldoStr);
+    const diasSinRespaldo = Math.floor((hoy - ultimoRespaldo) / (1000 * 60 * 60 * 24));
+
+    // Cambio de mes
+    if (ultimoRespaldo.getMonth() !== hoy.getMonth() || ultimoRespaldo.getFullYear() !== hoy.getFullYear()) {
+      avisar = true;
+      motivo = `Cambió el mes. El último respaldo fue hace ${diasSinRespaldo} días.`;
+    }
+    // Más de 7 días sin respaldo
+    else if (diasSinRespaldo >= 7) {
+      avisar = true;
+      motivo = `Hace ${diasSinRespaldo} días que no realizás un respaldo.`;
+    }
+  }
+
+  if (avisar) {
+    // Mostrar banner (no alert, para no interrumpir)
+    mostrarBannerRespaldo(motivo);
+  } else {
+    ocultarBannerRespaldo();
+  }
+}
+
+function mostrarBannerRespaldo(motivo) {
+  let banner = document.getElementById('bannerRespaldo');
+  if (!banner) return;
+  banner.style.display = 'flex';
+  document.getElementById('bannerRespaldoTexto').textContent = '⚠️ ' + motivo + ' Exportá el CSV para tener una copia segura.';
+}
+
+function ocultarBannerRespaldo() {
+  const banner = document.getElementById('bannerRespaldo');
+  if (banner) banner.style.display = 'none';
+}
+
+function marcarRespaldoRealizado() {
+  localStorage.setItem('gestion_fotocopias_ultimo_respaldo', new Date().toISOString());
+  ocultarBannerRespaldo();
+}
+// ────────────────────────────────────────────────────────────────────────────
+
+// ─── EXPORTAR RESPALDO JSON ─────────────────────────────────────────────────
+function exportarJSON() {
+  if (solicitudes.length === 0) { alert('No hay solicitudes para exportar.'); return; }
+  const backup = { version: 1, fecha_exportacion: new Date().toISOString(), solicitudes };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'fotocopias_respaldo_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  marcarRespaldoRealizado();
+}
+
+function importarJSON() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const backup = JSON.parse(ev.target.result);
+        const nuevas = backup.solicitudes || backup;
+        if (!Array.isArray(nuevas)) throw new Error('Formato inválido');
+        const opcion = confirm(
+          `Se encontraron ${nuevas.length} solicitudes en el respaldo.\n\n` +
+          `¿Querés REEMPLAZAR todos los datos actuales?\n` +
+          `(Cancelar = agregar sin borrar los actuales)`
+        );
+        if (opcion) {
+          solicitudes = nuevas;
+        } else {
+          const idsExistentes = new Set(solicitudes.map(s => s.id));
+          solicitudes = [...solicitudes, ...nuevas.filter(s => !idsExistentes.has(s.id))];
+        }
+        saveSolicitudes();
+        updateHeader();
+        alert(`✅ Importación exitosa. Total: ${solicitudes.length} solicitudes.`);
+      } catch (err) {
+        alert('❌ Error al leer el archivo. Asegurate de que sea un respaldo válido.');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+// ────────────────────────────────────────────────────────────────────────────
+
+// ─── EXPORTAR CSV / EXCEL ────────────────────────────────────────────────────
+function exportarCSV(soloMes) {
+  let datos = solicitudes;
+  let sufijo = '';
+
+  // Si se pide exportar solo el mes actual
+  if (soloMes) {
+    const hoy = new Date();
+    const mesKey = hoy.toISOString().slice(0, 7); // YYYY-MM
+    datos = solicitudes.filter(s => s.fecha.slice(0, 7) === mesKey);
+    const nombreMes = hoy.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+    sufijo = '_' + nombreMes.replace(' ', '_');
+    if (datos.length === 0) {
+      alert('No hay solicitudes en el mes actual para exportar.');
+      return;
+    }
+  }
+
+  if (datos.length === 0) { alert('No hay solicitudes para exportar.'); return; }
+
+  // Calcular totales por mes para hoja de resumen
+  const porMes = {};
+  datos.forEach(s => {
+    const m = s.fecha.slice(0, 7);
+    if (!porMes[m]) porMes[m] = { cantidad: 0, importe: 0, count: 0 };
+    porMes[m].cantidad += s.cantidad;
+    porMes[m].importe += s.importe;
+    porMes[m].count++;
+  });
+
+  // Construir CSV con sección de detalle + resumen al pie
+  const sep = ';';
+  const lines = [];
+
+  // Título
+  lines.push('"GESTIÓN DE FOTOCOPIAS"' + sep.repeat(7));
+  lines.push(`"Exportado: ${new Date().toLocaleString('es-AR')}"` + sep.repeat(7));
+  lines.push('');
+
+  // Encabezado detalle
+  lines.push(['Fecha','Departamento','Nivel','Solicitante','Servicio','Cantidad','Importe ($)','Mes']
+    .map(v => `"${v}"`).join(sep));
+
+  // Filas ordenadas por fecha
+  const ordenadas = [...datos].sort((a,b) => a.fecha.localeCompare(b.fecha));
+  ordenadas.forEach(s => {
+    const fecha = new Date(s.fecha + 'T00:00:00');
+    const mes = fecha.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+    lines.push([
+      formatFecha(s.fecha),
+      s.departamento,
+      s.nivel,
+      s.solicitante,
+      s.servicio,
+      s.cantidad,
+      s.importe.toFixed(2).replace('.', ','),
+      mes
+    ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(sep));
+  });
+
+  // Totales globales
+  const totalCant = datos.reduce((a,s) => a + s.cantidad, 0);
+  const totalImp = datos.reduce((a,s) => a + s.importe, 0);
+  lines.push('');
+  lines.push(`"TOTAL GENERAL"${sep}${sep}${sep}${sep}${sep}"${totalCant}";"${totalImp.toFixed(2).replace('.', ',')}"`);
+
+  // Resumen por mes
+  lines.push('');
+  lines.push('"─── RESUMEN POR MES ───"' + sep.repeat(7));
+  lines.push(['"Mes"','"Solicitudes"','"Fotocopias"','"Importe Total ($)"'].join(sep));
+  Object.keys(porMes).sort().forEach(m => {
+    const fecha = new Date(m + '-01T00:00:00');
+    const nombre = fecha.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+    const d = porMes[m];
+    lines.push(`"${nombre}";"${d.count}";"${d.cantidad}";"${d.importe.toFixed(2).replace('.', ',')}"`);
+  });
+
+  const csv = '\uFEFF' + lines.join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'fotocopias' + sufijo + '_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  marcarRespaldoRealizado();
+}
+// ────────────────────────────────────────────────────────────────────────────
+
+// Cargar al iniciar
+window.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('fecha').valueAsDate = new Date();
+  solicitudes = loadSolicitudes();
+  if (solicitudes.length > 0) {
+    updateHeader();
+    actualizarIndicadorGuardado();
+    verificarAvisoRespaldo();
+  }
+});
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  
+  if (tab === 'listado') renderListado();
+  if (tab === 'mes') renderMes();
+  if (tab === 'resumen') renderResumen();
+  if (tab === 'nivel') renderNivel();
+}
+
+function toggleDeptoOtro() {
+  const deptoSelect = document.getElementById('departamento');
+  const deptoOtroGroup = document.getElementById('deptoOtroGroup');
+  const deptoOtroInput = document.getElementById('deptoOtro');
+  
+  if (deptoSelect.value === 'Otro') {
+    deptoOtroGroup.style.display = 'block';
+    deptoOtroInput.required = true;
+  } else {
+    deptoOtroGroup.style.display = 'none';
+    deptoOtroInput.required = false;
+    deptoOtroInput.value = '';
+  }
+}
+
+function toggleNivelOtro() {
+  const nivelSelect = document.getElementById('nivel');
+  const nivelOtroGroup = document.getElementById('nivelOtroGroup');
+  const nivelOtroInput = document.getElementById('nivelOtro');
+  
+  if (nivelSelect.value === 'Otro') {
+    nivelOtroGroup.style.display = 'block';
+    nivelOtroInput.required = true;
+  } else {
+    nivelOtroGroup.style.display = 'none';
+    nivelOtroInput.required = false;
+    nivelOtroInput.value = '';
+  }
+}
+
+function handleSubmit(e) {
+  e.preventDefault();
+  
+  let depto = document.getElementById('departamento').value;
+  if (depto === 'Otro') {
+    depto = document.getElementById('deptoOtro').value.trim();
+    if (!depto) {
+      alert('Por favor especifique el nombre del departamento');
+      return;
+    }
+  }
+  
+  let nivel = document.getElementById('nivel').value;
+  if (nivel === 'Otro') {
+    nivel = document.getElementById('nivelOtro').value.trim();
+    if (!nivel) {
+      alert('Por favor especifique el nombre del nivel');
+      return;
+    }
+  }
+  
+  const data = {
+    id: Date.now(),
+    fecha: document.getElementById('fecha').value,
+    departamento: depto,
+    nivel: nivel,
+    solicitante: document.getElementById('solicitante').value,
+    servicio: document.getElementById('servicio').value,
+    cantidad: Number(document.getElementById('cantidad').value),
+    importe: Number(document.getElementById('importe').value)
+  };
+  
+  solicitudes.push(data);
+  saveSolicitudes();
+  updateHeader();
+  
+  // Limpiar formulario
+  document.getElementById('solicitudForm').reset();
+  document.getElementById('fecha').valueAsDate = new Date();
+  document.getElementById('deptoOtroGroup').style.display = 'none';
+  document.getElementById('nivelOtroGroup').style.display = 'none';
+  
+  // Cambiar a listado
+  switchTab('listado');
+}
+
+function updateHeader() {
+  document.getElementById('statCount').textContent = solicitudes.length;
+  const total = solicitudes.reduce((s, x) => s + x.importe, 0);
+  document.getElementById('statTotal').textContent = '$' + total.toFixed(2);
+  document.getElementById('headerStats').style.display = 'flex';
+}
+
+function renderListado() {
+  const container = document.getElementById('listadoContent');
+  
+  if (solicitudes.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <p>No hay solicitudes registradas</p>
+      </div>
+    `;
+    return;
+  }
+  
+  let html = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Departamento</th>
+            <th>Nivel</th>
+            <th>Solicitante</th>
+            <th>Servicio</th>
+            <th>Cantidad</th>
+            <th>Importe</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+  
+  solicitudes.forEach((sol, idx) => {
+    html += `
+      <tr>
+        <td>${formatFecha(sol.fecha)}</td>
+        <td>${sol.departamento}</td>
+        <td>${sol.nivel}</td>
+        <td>${sol.solicitante}</td>
+        <td>${sol.servicio}</td>
+        <td>${sol.cantidad}</td>
+        <td class="amount">$${sol.importe.toFixed(2)}</td>
+        <td>
+          <button class="btn btn-warning btn-small" onclick="editarSolicitud(${sol.id})" style="margin-right:0.5rem;">
+            ✏️ Editar
+          </button>
+          <button class="btn btn-danger btn-small" onclick="eliminarSolicitud(${sol.id})">
+            🗑️ Eliminar
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+  
+  html += `
+        </tbody>
+      </table>
+    </div>
+  `;
+  
+  container.innerHTML = html;
+}
+
+function renderResumen() {
+  const container = document.getElementById('resumenContent');
+  
+  if (solicitudes.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <p>No hay solicitudes registradas</p>
+      </div>
+    `;
+    return;
+  }
+  
+  // Agrupar por departamento
+  const porDepto = {};
+  solicitudes.forEach(sol => {
+    if (!porDepto[sol.departamento]) {
+      porDepto[sol.departamento] = [];
+    }
+    porDepto[sol.departamento].push(sol);
+  });
+  
+  let html = '';
+  
+  Object.keys(porDepto).sort().forEach(depto => {
+    const items = porDepto[depto];
+    const totalCantidad = items.reduce((s, x) => s + x.cantidad, 0);
+    const totalImporte = items.reduce((s, x) => s + x.importe, 0);
+    
+    html += `
+      <div class="summary-card">
+        <div class="summary-header">
+          <div class="summary-title">${depto}</div>
+          <div class="summary-total">$${totalImporte.toFixed(2)}</div>
+        </div>
+        <div class="summary-stats">
+          <div class="summary-stat">
+            <div class="summary-stat-label">Solicitudes</div>
+            <div class="summary-stat-value">${items.length}</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-label">Fotocopias</div>
+            <div class="summary-stat-value">${totalCantidad}</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-label">Promedio</div>
+            <div class="summary-stat-value">$${(totalImporte / items.length).toFixed(2)}</div>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button class="btn btn-success" onclick="openWAModal('depto', '${depto}')">
+            📱 Enviar por WhatsApp
+          </button>
+          <button class="btn btn-outline" onclick="verDetalleDpto('${depto}')">
+            👁️ Ver Detalle
+          </button>
+        </div>
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html;
+}
+
+function renderNivel() {
+  const container = document.getElementById('nivelContent');
+  
+  if (solicitudes.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <p>No hay solicitudes registradas</p>
+      </div>
+    `;
+    return;
+  }
+  
+  // Agrupar por nivel
+  const porNivel = {};
+  solicitudes.forEach(sol => {
+    if (!porNivel[sol.nivel]) {
+      porNivel[sol.nivel] = [];
+    }
+    porNivel[sol.nivel].push(sol);
+  });
+  
+  let html = '';
+  
+  const ordenNiveles = ['Nivel Inicial', 'Nivel Primario', 'Nivel Secundario'];
+  
+  // Primero mostrar los niveles predefinidos
+  ordenNiveles.forEach(nivel => {
+    if (!porNivel[nivel]) return;
+    
+    const items = porNivel[nivel];
+    const totalCantidad = items.reduce((s, x) => s + x.cantidad, 0);
+    const totalImporte = items.reduce((s, x) => s + x.importe, 0);
+    
+    html += `
+      <div class="summary-card">
+        <div class="summary-header">
+          <div class="summary-title">${nivel}</div>
+          <div class="summary-total">$${totalImporte.toFixed(2)}</div>
+        </div>
+        <div class="summary-stats">
+          <div class="summary-stat">
+            <div class="summary-stat-label">Solicitudes</div>
+            <div class="summary-stat-value">${items.length}</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-label">Fotocopias</div>
+            <div class="summary-stat-value">${totalCantidad}</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-label">Promedio</div>
+            <div class="summary-stat-value">$${(totalImporte / items.length).toFixed(2)}</div>
+          </div>
+        </div>
+    `;
+    
+    // Si es Nivel Secundario, mostrar desglose por departamento
+    if (nivel === 'Nivel Secundario') {
+      // Agrupar por departamento dentro de Nivel Secundario
+      const porDepto = {};
+      items.forEach(sol => {
+        if (!porDepto[sol.departamento]) {
+          porDepto[sol.departamento] = [];
+        }
+        porDepto[sol.departamento].push(sol);
+      });
+      
+      html += `
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid #e2e8f0;">
+          <h4 style="margin-bottom: 1rem; color: #4a5568; font-size: 1rem;">📊 Desglose por Departamento:</h4>
+      `;
+      
+      Object.keys(porDepto).sort().forEach(depto => {
+        const deptoItems = porDepto[depto];
+        const deptoCantidad = deptoItems.reduce((s, x) => s + x.cantidad, 0);
+        const deptoImporte = deptoItems.reduce((s, x) => s + x.importe, 0);
+        
+        html += `
+          <div style="background: #f7fafc; border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; border-left: 4px solid #667eea;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <div>
+                <strong style="color: #2d3748; font-size: 1.05rem;">${depto}</strong>
+                <div style="font-size: 0.85rem; color: #718096; margin-top: 0.25rem;">
+                  ${deptoItems.length} solicitudes • ${deptoCantidad} fotocopias
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div class="amount" style="font-size: 1.3rem;">$${deptoImporte.toFixed(2)}</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="btn btn-success btn-small" onclick="openWAModalNivelDepto('Nivel Secundario', '${depto.replace(/'/g, "\\'")}')">
+                📱 Enviar por WhatsApp
+              </button>
+              <button class="btn btn-outline btn-small" onclick="verDetalleNivelDepto('Nivel Secundario', '${depto.replace(/'/g, "\\'")}')">
+                👁️ Ver Detalle
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      
+      html += `</div>`;
+    }
+    
+    html += `
+        <div class="summary-actions">
+          <button class="btn btn-success" onclick="openWAModal('nivel', '${nivel}')">
+            📱 Enviar por WhatsApp (Total Nivel)
+          </button>
+          <button class="btn btn-outline" onclick="verDetalleNivel('${nivel}')">
+            👁️ Ver Detalle Completo
+          </button>
+        </div>
+      </div>
+    `;
+  });
+  
+  // Luego mostrar niveles personalizados (que no estén en el array ordenNiveles)
+  Object.keys(porNivel).sort().forEach(nivel => {
+    if (ordenNiveles.includes(nivel)) return; // Ya se mostró
+    
+    const items = porNivel[nivel];
+    const totalCantidad = items.reduce((s, x) => s + x.cantidad, 0);
+    const totalImporte = items.reduce((s, x) => s + x.importe, 0);
+    
+    html += `
+      <div class="summary-card">
+        <div class="summary-header">
+          <div class="summary-title">${nivel}</div>
+          <div class="summary-total">$${totalImporte.toFixed(2)}</div>
+        </div>
+        <div class="summary-stats">
+          <div class="summary-stat">
+            <div class="summary-stat-label">Solicitudes</div>
+            <div class="summary-stat-value">${items.length}</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-label">Fotocopias</div>
+            <div class="summary-stat-value">${totalCantidad}</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-label">Promedio</div>
+            <div class="summary-stat-value">$${(totalImporte / items.length).toFixed(2)}</div>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button class="btn btn-success" onclick="openWAModal('nivel', '${nivel}')">
+            📱 Enviar por WhatsApp
+          </button>
+          <button class="btn btn-outline" onclick="verDetalleNivel('${nivel}')">
+            👁️ Ver Detalle
+          </button>
+        </div>
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html;
+}
+
+function verDetalleDpto(depto) {
+  const items = solicitudes.filter(s => s.departamento === depto);
+  mostrarDetalleModal(depto, items);
+}
+
+function verDetalleNivel(nivel) {
+  const items = solicitudes.filter(s => s.nivel === nivel);
+  mostrarDetalleModal(nivel, items);
+}
+
+function verDetalleNivelDepto(nivel, depto) {
+  const items = solicitudes.filter(s => s.nivel === nivel && s.departamento === depto);
+  mostrarDetalleModal(`${nivel} - ${depto}`, items);
+}
+
+function openWAModalNivelDepto(nivel, depto) {
+  const items = solicitudes.filter(s => s.nivel === nivel && s.departamento === depto);
+  currentWAData = { titulo: `${nivel} - Departamento: ${depto}`, items };
+  
+  const totalImporte = items.reduce((s, x) => s + x.importe, 0);
+  const totalCantidad = items.reduce((s, x) => s + x.cantidad, 0);
+  
+  document.getElementById('waModalInfo').innerHTML = `
+    <strong>${nivel}</strong><br>
+    <strong>Departamento: ${depto}</strong><br>
+    ${items.length} solicitudes<br>
+    ${totalCantidad} fotocopias<br>
+    Total: <span class="amount">$${totalImporte.toFixed(2)}</span>
+  `;
+  
+  document.getElementById('waModal').style.display = 'flex';
+}
+
+function mostrarDetalleModal(titulo, items) {
+  let html = `
+    <div class="modal-overlay" style="display:flex;">
+      <div class="modal" style="max-width:800px;">
+        <h3>${titulo}</h3>
+        <div style="max-height:400px; overflow-y:auto; margin:1rem 0;">
+          <table style="width:100%; font-size:0.9rem;">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Solicitante</th>
+                <th>Servicio</th>
+                <th>Cantidad</th>
+                <th>Importe</th>
+              </tr>
+            </thead>
+            <tbody>
+  `;
+  
+  items.forEach(item => {
+    html += `
+      <tr>
+        <td>${formatFecha(item.fecha)}</td>
+        <td>${item.solicitante}</td>
+        <td>${item.servicio}</td>
+        <td>${item.cantidad}</td>
+        <td class="amount">$${item.importe.toFixed(2)}</td>
+      </tr>
+    `;
+  });
+  
+  const total = items.reduce((s, x) => s + x.importe, 0);
+  
+  html += `
+            </tbody>
+          </table>
+        </div>
+        <div style="border-top:2px solid #e2e8f0; padding-top:1rem; margin-top:1rem;">
+          <strong>Total: <span class="amount" style="font-size:1.3rem;">$${total.toFixed(2)}</span></strong>
+        </div>
+        <button class="btn btn-outline" onclick="this.parentElement.parentElement.remove()" style="width:100%; margin-top:1rem;">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  `;
+  
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function openWAModal(tipo, valor) {
+  let items = [];
+  let titulo = '';
+  
+  if (tipo === 'depto') {
+    items = solicitudes.filter(s => s.departamento === valor);
+    titulo = `Departamento: ${valor}`;
+  } else if (tipo === 'nivel') {
+    items = solicitudes.filter(s => s.nivel === valor);
+    titulo = `Nivel: ${valor}`;
+  }
+  
+  currentWAData = { titulo, items };
+  
+  const totalImporte = items.reduce((s, x) => s + x.importe, 0);
+  
+  document.getElementById('waModalInfo').innerHTML = `
+    <strong>${titulo}</strong><br>
+    ${items.length} solicitudes<br>
+    Total: <span class="amount">$${totalImporte.toFixed(2)}</span>
+  `;
+  
+  document.getElementById('waModal').style.display = 'flex';
+}
+
+function closeWAModal() {
+  document.getElementById('waModal').style.display = 'none';
+  document.getElementById('waPhone').value = '';
+  currentWAData = null;
+}
+
+function sendWADetail() {
+  if (!currentWAData) return;
+  
+  const { titulo, items } = currentWAData;
+  const totalImporte = items.reduce((s, x) => s + x.importe, 0);
+  const totalCantidad = items.reduce((s, x) => s + x.cantidad, 0);
+  
+  let mensaje = `*📋 GESTIÓN DE FOTOCOPIAS*\n`;
+  mensaje += `*${titulo}*\n\n`;
+  mensaje += `📊 *Resumen General:*\n`;
+  mensaje += `• Solicitudes: ${items.length}\n`;
+  mensaje += `• Total fotocopias: ${totalCantidad}\n`;
+  mensaje += `• Importe total: $${totalImporte.toFixed(2)}\n\n`;
+  mensaje += `═══════════════════════════\n`;
+  mensaje += `*DETALLE EN FORMATO TABLA*\n`;
+  mensaje += `═══════════════════════════\n\n`;
+  
+  // Encabezados
+  mensaje += `┌─────────────────────────────┐\n`;
+  mensaje += `│ FECHA │ DEPTO │ NIVEL │ CANT │ $$ │\n`;
+  mensaje += `├─────────────────────────────┤\n`;
+  
+  items.forEach((item) => {
+    const fecha = formatFecha(item.fecha).substring(0, 8);
+    const depto = item.departamento.substring(0, 10).padEnd(10);
+    const nivel = item.nivel.substring(0, 10).padEnd(10);
+    const cant = String(item.cantidad).padStart(4);
+    const imp = item.importe.toFixed(2).padStart(7);
+    
+    mensaje += `│ ${fecha} │ ${depto} │ ${nivel} │ ${cant} │ ${imp} │\n`;
+  });
+  
+  mensaje += `└─────────────────────────────┘\n\n`;
+  
+  // Tabla detallada adicional
+  mensaje += `*📝 DETALLE COMPLETO:*\n\n`;
+  items.forEach((item, idx) => {
+    mensaje += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    mensaje += `*${idx + 1}. ${formatFecha(item.fecha)}*\n`;
+    mensaje += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    mensaje += `📌 Departamento: ${item.departamento}\n`;
+    mensaje += `🎓 Nivel: ${item.nivel}\n`;
+    mensaje += `👤 Solicitante: ${item.solicitante}\n`;
+    mensaje += `📄 Servicio: ${item.servicio}\n`;
+    mensaje += `📊 Cantidad: ${item.cantidad} fotocopias\n`;
+    mensaje += `💵 Importe: $${item.importe.toFixed(2)}\n`;
+  });
+  
+  mensaje += `\n═══════════════════════════\n`;
+  mensaje += `💰 *TOTAL A FACTURAR*\n`;
+  mensaje += `═══════════════════════════\n`;
+  mensaje += `*$${totalImporte.toFixed(2)}*\n`;
+  mensaje += `═══════════════════════════`;
+  
+  const url = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+  window.open(url, '_blank');
+}
+
+function sendWATotal() {
+  if (!currentWAData) return;
+  
+  const { titulo, items } = currentWAData;
+  const totalImporte = items.reduce((s, x) => s + x.importe, 0);
+  const totalCantidad = items.reduce((s, x) => s + x.cantidad, 0);
+  
+  let mensaje = `*📋 GESTIÓN DE FOTOCOPIAS*\n`;
+  mensaje += `*${titulo}*\n\n`;
+  mensaje += `═══════════════════════════\n`;
+  mensaje += `📊 *RESUMEN*\n`;
+  mensaje += `═══════════════════════════\n`;
+  mensaje += `• Solicitudes: ${items.length}\n`;
+  mensaje += `• Total fotocopias: ${totalCantidad}\n\n`;
+  mensaje += `═══════════════════════════\n`;
+  mensaje += `💰 *TOTAL A FACTURAR*\n`;
+  mensaje += `═══════════════════════════\n`;
+  mensaje += `*$${totalImporte.toFixed(2)}*\n`;
+  mensaje += `═══════════════════════════`;
+  
+  const url = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+  window.open(url, '_blank');
+}
+
+function sendWADirect() {
+  const phone = document.getElementById('waPhone').value.trim();
+  if (!phone) {
+    alert('Por favor ingrese un número de WhatsApp');
+    return;
+  }
+  
+  if (!currentWAData) return;
+  
+  const { titulo, items } = currentWAData;
+  const totalImporte = items.reduce((s, x) => s + x.importe, 0);
+  const totalCantidad = items.reduce((s, x) => s + x.cantidad, 0);
+  
+  let mensaje = `*📋 GESTIÓN DE FOTOCOPIAS*\n`;
+  mensaje += `*${titulo}*\n\n`;
+  mensaje += `📊 *Resumen General:*\n`;
+  mensaje += `• Solicitudes: ${items.length}\n`;
+  mensaje += `• Total fotocopias: ${totalCantidad}\n`;
+  mensaje += `• Importe total: $${totalImporte.toFixed(2)}\n\n`;
+  mensaje += `═══════════════════════════\n`;
+  mensaje += `*DETALLE EN FORMATO TABLA*\n`;
+  mensaje += `═══════════════════════════\n\n`;
+  
+  // Encabezados
+  mensaje += `┌─────────────────────────────┐\n`;
+  mensaje += `│ FECHA │ DEPTO │ NIVEL │ CANT │ $$ │\n`;
+  mensaje += `├─────────────────────────────┤\n`;
+  
+  items.forEach((item) => {
+    const fecha = formatFecha(item.fecha).substring(0, 8);
+    const depto = item.departamento.substring(0, 10).padEnd(10);
+    const nivel = item.nivel.substring(0, 10).padEnd(10);
+    const cant = String(item.cantidad).padStart(4);
+    const imp = item.importe.toFixed(2).padStart(7);
+    
+    mensaje += `│ ${fecha} │ ${depto} │ ${nivel} │ ${cant} │ ${imp} │\n`;
+  });
+  
+  mensaje += `└─────────────────────────────┘\n\n`;
+  
+  // Tabla detallada adicional
+  mensaje += `*📝 DETALLE COMPLETO:*\n\n`;
+  items.forEach((item, idx) => {
+    mensaje += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    mensaje += `*${idx + 1}. ${formatFecha(item.fecha)}*\n`;
+    mensaje += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    mensaje += `📌 Departamento: ${item.departamento}\n`;
+    mensaje += `🎓 Nivel: ${item.nivel}\n`;
+    mensaje += `👤 Solicitante: ${item.solicitante}\n`;
+    mensaje += `📄 Servicio: ${item.servicio}\n`;
+    mensaje += `📊 Cantidad: ${item.cantidad} fotocopias\n`;
+    mensaje += `💵 Importe: $${item.importe.toFixed(2)}\n`;
+  });
+  
+  mensaje += `\n═══════════════════════════\n`;
+  mensaje += `💰 *TOTAL A FACTURAR*\n`;
+  mensaje += `═══════════════════════════\n`;
+  mensaje += `*$${totalImporte.toFixed(2)}*\n`;
+  mensaje += `═══════════════════════════`;
+  
+  const url = `https://wa.me/${phone}?text=${encodeURIComponent(mensaje)}`;
+  window.open(url, '_blank');
+  closeWAModal();
+}
+
+function eliminarSolicitud(id) {
+  if (!confirm('¿Está seguro de eliminar esta solicitud?')) {
+    return;
+  }
+  
+  solicitudes = solicitudes.filter(s => s.id !== id);
+  saveSolicitudes();
+  updateHeader();
+  renderListado();
+}
+
+function editarSolicitud(id) {
+  const sol = solicitudes.find(s => s.id === id);
+  if (!sol) return;
+  
+  // Llenar el formulario de edición
+  document.getElementById('editId').value = sol.id;
+  document.getElementById('editFecha').value = sol.fecha;
+  document.getElementById('editSolicitante').value = sol.solicitante;
+  document.getElementById('editServicio').value = sol.servicio;
+  document.getElementById('editCantidad').value = sol.cantidad;
+  document.getElementById('editImporte').value = sol.importe;
+  
+  // Manejar departamento
+  const deptoSelect = document.getElementById('editDepartamento');
+  const deptoOptions = Array.from(deptoSelect.options).map(o => o.value);
+  if (deptoOptions.includes(sol.departamento)) {
+    deptoSelect.value = sol.departamento;
+    document.getElementById('editDeptoOtroGroup').style.display = 'none';
+  } else {
+    deptoSelect.value = 'Otro';
+    document.getElementById('editDeptoOtroGroup').style.display = 'block';
+    document.getElementById('editDeptoOtro').value = sol.departamento;
+  }
+  
+  // Manejar nivel
+  const nivelSelect = document.getElementById('editNivel');
+  const nivelOptions = Array.from(nivelSelect.options).map(o => o.value);
+  if (nivelOptions.includes(sol.nivel)) {
+    nivelSelect.value = sol.nivel;
+    document.getElementById('editNivelOtroGroup').style.display = 'none';
+  } else {
+    nivelSelect.value = 'Otro';
+    document.getElementById('editNivelOtroGroup').style.display = 'block';
+    document.getElementById('editNivelOtro').value = sol.nivel;
+  }
+  
+  document.getElementById('editModal').style.display = 'flex';
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').style.display = 'none';
+  document.getElementById('editForm').reset();
+}
+
+function toggleEditDeptoOtro() {
+  const deptoSelect = document.getElementById('editDepartamento');
+  const deptoOtroGroup = document.getElementById('editDeptoOtroGroup');
+  const deptoOtroInput = document.getElementById('editDeptoOtro');
+  
+  if (deptoSelect.value === 'Otro') {
+    deptoOtroGroup.style.display = 'block';
+    deptoOtroInput.required = true;
+  } else {
+    deptoOtroGroup.style.display = 'none';
+    deptoOtroInput.required = false;
+  }
+}
+
+function toggleEditNivelOtro() {
+  const nivelSelect = document.getElementById('editNivel');
+  const nivelOtroGroup = document.getElementById('editNivelOtroGroup');
+  const nivelOtroInput = document.getElementById('editNivelOtro');
+  
+  if (nivelSelect.value === 'Otro') {
+    nivelOtroGroup.style.display = 'block';
+    nivelOtroInput.required = true;
+  } else {
+    nivelOtroGroup.style.display = 'none';
+    nivelOtroInput.required = false;
+  }
+}
+
+async function guardarEdicion(e) {
+  e.preventDefault();
+  
+  const id = Number(document.getElementById('editId').value);
+  const index = solicitudes.findIndex(s => s.id === id);
+  
+  if (index === -1) {
+    alert('Error: Solicitud no encontrada');
+    return;
+  }
+  
+  let depto = document.getElementById('editDepartamento').value;
+  if (depto === 'Otro') {
+    depto = document.getElementById('editDeptoOtro').value.trim();
+    if (!depto) {
+      alert('Por favor especifique el nombre del departamento');
+      return;
+    }
+  }
+  
+  let nivel = document.getElementById('editNivel').value;
+  if (nivel === 'Otro') {
+    nivel = document.getElementById('editNivelOtro').value.trim();
+    if (!nivel) {
+      alert('Por favor especifique el nombre del nivel');
+      return;
+    }
+  }
+  
+  solicitudes[index] = {
+    id: id,
+    fecha: document.getElementById('editFecha').value,
+    departamento: depto,
+    nivel: nivel,
+    solicitante: document.getElementById('editSolicitante').value,
+    servicio: document.getElementById('editServicio').value,
+    cantidad: Number(document.getElementById('editCantidad').value),
+    importe: Number(document.getElementById('editImporte').value)
+  };
+  
+  saveSolicitudes();
+  updateHeader();
+  closeEditModal();
+  renderListado();
+  
+  alert('✓ Solicitud actualizada correctamente');
+}
+
+function renderMes() {
+  const container = document.getElementById('mesContent');
+  
+  if (solicitudes.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <p>No hay solicitudes registradas</p>
+      </div>
+    `;
+    return;
+  }
+  
+  // Agrupar por mes
+  const porMes = {};
+  solicitudes.forEach(sol => {
+    const fecha = new Date(sol.fecha + 'T00:00:00');
+    const mes = fecha.toLocaleDateString('es-AR', { year: 'numeric', month: 'long' });
+    const mesKey = fecha.toISOString().substring(0, 7); // YYYY-MM
+    
+    if (!porMes[mesKey]) {
+      porMes[mesKey] = {
+        nombre: mes.charAt(0).toUpperCase() + mes.slice(1),
+        items: []
+      };
+    }
+    porMes[mesKey].items.push(sol);
+  });
+  
+  let html = '';
+  
+  // Ordenar por mes (más reciente primero)
+  Object.keys(porMes).sort().reverse().forEach(mesKey => {
+    const mes = porMes[mesKey];
+    const items = mes.items;
+    const totalCantidad = items.reduce((s, x) => s + x.cantidad, 0);
+    const totalImporte = items.reduce((s, x) => s + x.importe, 0);
+    
+    html += `
+      <div class="summary-card">
+        <div class="summary-header">
+          <div class="summary-title">📅 ${mes.nombre}</div>
+          <div class="summary-total">$${totalImporte.toFixed(2)}</div>
+        </div>
+        <div class="summary-stats">
+          <div class="summary-stat">
+            <div class="summary-stat-label">Solicitudes</div>
+            <div class="summary-stat-value">${items.length}</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-label">Fotocopias</div>
+            <div class="summary-stat-value">${totalCantidad}</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-label">Promedio</div>
+            <div class="summary-stat-value">$${(totalImporte / items.length).toFixed(2)}</div>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button class="btn btn-success" onclick="openWAModalMes('${mesKey}', '${mes.nombre}')">
+            📱 Enviar por WhatsApp
+          </button>
+          <button class="btn btn-outline" onclick="verDetalleMes('${mesKey}', '${mes.nombre}')">
+            👁️ Ver Detalle
+          </button>
+        </div>
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html;
+}
+
+function verDetalleMes(mesKey, mesNombre) {
+  const items = solicitudes.filter(s => s.fecha.substring(0, 7) === mesKey);
+  mostrarDetalleModal(mesNombre, items);
+}
+
+function openWAModalMes(mesKey, mesNombre) {
+  const items = solicitudes.filter(s => s.fecha.substring(0, 7) === mesKey);
+  currentWAData = { titulo: `Mes: ${mesNombre}`, items };
+  
+  const totalImporte = items.reduce((s, x) => s + x.importe, 0);
+  
+  document.getElementById('waModalInfo').innerHTML = `
+    <strong>📅 ${mesNombre}</strong><br>
+    ${items.length} solicitudes<br>
+    Total: <span class="amount">$${totalImporte.toFixed(2)}</span>
+  `;
+  
+  document.getElementById('waModal').style.display = 'flex';
+}
+
+function formatFecha(fecha) {
+  const [y, m, d] = fecha.split('-');
+  return `${d}/${m}/${y}`;
+}
+</script>
+
+</body>
+</html>
